@@ -393,14 +393,14 @@ textarea:focus {
     color: #64748b;
 }
 
-.producto-image-box,
+.producto-imagen-box,
 .vista-previa-contenedor {
     width: 100%;
     overflow: hidden;
     border-radius: 10px;
 }
 
-.producto-image-box {
+.producto-imagen-box {
     height: 180px;
     background-color: #e2e8f0;
 }
