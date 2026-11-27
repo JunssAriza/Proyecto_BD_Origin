@@ -1,99 +1,143 @@
-const API_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-  ? "http://localhost:3000"
-  : "https://proyecto-bd-origin.onrender.com";
+const API_URL =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.protocol === "file:"
+    ? "http://localhost:3000"
+    : "https://proyecto-bd-origin.onrender.com";
 
 // Elementos del DOM
 const listaProductos = document.getElementById("listaProductos");
 const formulario = document.getElementById("formularioProducto");
 const productoId = document.getElementById("productoId");
+const imagenUrlActualInput = document.getElementById("imagenUrlActual");
 const nombreInput = document.getElementById("nombre");
 const precioInput = document.getElementById("precio");
 const stockInput = document.getElementById("stock");
+const imagenArchivoInput = document.getElementById("imagenArchivo");
+const contenedorVistaPrevia = document.getElementById("contenedorVistaPrevia");
+const vistaPrevia = document.getElementById("vistaPrevia");
+const textoVistaPrevia = document.getElementById("textoVistaPrevia");
 const btnGuardar = document.getElementById("btnGuardar");
 const btnCancelar = document.getElementById("btnCancelar");
 const tituloFormulario = document.getElementById("tituloFormulario");
 const formContacto = document.getElementById("formularioContacto");
+
+// Guardamos los productos en memoria para cargarlos facilmente al editar
+
+let productosMemoria = [];
+
+// Imagen SVG por defecto cuano un producto aún no tien imagen subida a Cloudinary
+
+const IMAGEN_POR_DEFECTO =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" width="400" height="280" viewBox="0 0 400 280">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#1e3a8a"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="280" fill="url(#bg)"/> 
+      <rect x="135" y="70" width="130" height="90" rx="10" fill="none" stroke="#60a5fa" stroke-width="4"/>
+      <line x1="175" y1="180" x2="225" y2="180" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+      <line x1="200" y1="160" x2="200" y2="180" stroke="#60a5fa" stroke-width="4"/>
+      <text x="200" y="220" font-family="Arial, sans-serif" font-size="15" fill="#93c5fd" text-anchor="middle">
+        MiTienda Tech — Sin imagen
+      </text>
+    </svg>
+  `);
+
+// Convertir un archivo seleccionado en <input type="file" a cadena Base64
+function convertirArchivoABase64(archivo) {
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => resolve(lector.result);
+    lector.onerror = (error) => reject(error);
+    lector.readAsDataURL(archivo);
+  });
+}
+
+// Mostrar vista previa inmediata cuando el usuario escoge una imagen de su pc
+
+if (imagenUrlActualInput) {
+  imagenArchivoInput.addEventListener("change", async (e) => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+
+    const base64 = await convertirArchivoABase64(archivo);
+    vistaPreviaImagen.src = base64;
+    contenedorVistaPrevia.style.display = "flex";
+  });
+}
 
 // 1. Función para consultar los productos y mostrarlos en el DOM (READ)
 async function cargarProductos() {
   if (!listaProductos) return;
 
   try {
-    const respuesta = await fetch(`${API_URL}/productos`, { cache: "no-store" });
-    if (!respuesta.ok) {
-      throw new Error(`El servidor respondió con el error ${respuesta.status}.`);
-    }
-
+    const respuesta = await fetch(`${API_URL}/productos`);
     const productos = await respuesta.json();
-    if (!Array.isArray(productos)) {
-      throw new Error("La respuesta del servidor no contiene una lista de productos.");
-    }
+    productosMemoria = Array.isArray(productos) ? productos : [];
 
-    listaProductos.replaceChildren();
+    listaProductos.innerHTML = "";
 
     if (productos.length === 0) {
-      const mensaje = document.createElement("p");
-      mensaje.textContent = "No hay productos registrados.";
-      listaProductos.appendChild(mensaje);
+      listaProductos.innerHTML = "<p style='color: #64748b;'>No hay productos registrados.</p>";
       return;
     }
 
-    productos.forEach((producto) => {
+    productosMemoria.forEach((producto) => {
       const elemento = document.createElement("div");
       elemento.classList.add("producto");
 
-      const detalles = document.createElement("div");
-      const nombre = document.createElement("h3");
-      nombre.textContent = producto.nombre;
+      // FALTABA
+      const urlFoto = producto.imagen_url ? producto.imagen_url : IMAGEN_POR_DEFECTO;
 
-      const precio = document.createElement("p");
-      precio.className = "producto-precio";
-      precio.textContent = `Precio: $${producto.precio}`;
-
-      const stock = document.createElement("p");
-      stock.textContent = `Stock: ${producto.stock} unidades`;
-      detalles.append(nombre, precio, stock);
-      elemento.appendChild(detalles);
-
-      if (formulario) {
-        const acciones = document.createElement("div");
-        acciones.className = "acciones";
-
-        const botonEditar = document.createElement("button");
-        botonEditar.type = "button";
-        botonEditar.className = "btn-editar";
-        botonEditar.textContent = "Editar";
-        botonEditar.addEventListener("click", () => {
-          cargarEnFormulario(producto.id, producto.nombre, producto.precio, producto.stock);
-        });
-
-        const botonEliminar = document.createElement("button");
-        botonEliminar.type = "button";
-        botonEliminar.className = "btn-eliminar";
-        botonEliminar.textContent = "Eliminar";
-        botonEliminar.addEventListener("click", () => eliminarProducto(producto.id));
-
-        acciones.append(botonEditar, botonEliminar);
-        elemento.appendChild(acciones);
-      }
+      elemento.innerHTML = `
+        <div class="producto-imagen-box">
+          <img src="${urlFoto}" alt="${producto.nombre}" class="producto-img" />
+        </div>
+        <div class="producto-cuerpo">
+          <div>
+            <h3>${producto.nombre}</h3>
+            <p class="producto-precio">Precio: $${producto.precio}</p>
+            <p>Stock: ${producto.stock} unidades</p>
+          </div>
+          <div class="acciones">
+            <button class="btn-editar" onclick="cargarEnFormulario(${producto.id})">Editar</button>
+            <button class="btn-eliminar" onclick="eliminarProducto(${producto.id})">Eliminar</button>
+          </div>
+        </div>
+      `;
+      // HASTA AQUI
 
       listaProductos.appendChild(elemento);
     });
   } catch (error) {
     console.error("Error al cargar productos:", error);
-    const mensaje = document.createElement("p");
-    mensaje.className = "estado-contacto error";
-    mensaje.textContent = `No se pudieron cargar los productos. ${error.message}`;
-    listaProductos.replaceChildren(mensaje);
   }
 }
 
 // 2. Cargar datos del producto en el formulario para editar (UPDATE - Paso 1)
-function cargarEnFormulario(id, nombre, precio, stock) {
-  productoId.value = id;
-  nombreInput.value = nombre;
-  precioInput.value = precio;
-  stockInput.value = stock;
+function cargarEnFormulario(id) {
+  const producto = productosMemoria.find((p) => p.id === id);
+  if (!producto) return;
+
+  productoId.value = producto.id;
+  nombreInput.value = producto.nombre;
+  precioInput.value = producto.precio;
+  stockInput.value = producto.stock;
+  imagenUrlActualInput.value = producto.imagen_url || "";
+  if (imagenArchivoInput) imagenArchivoInput.value = "";
+
+  if (producto.imagen_url && contenedorVistaPrevia) {
+    vistaPreviaImagen.src = producto.imagen_url;
+    textoVistaPrevia.textContent = "Imagen actual en Cloudinary (elige otra si deseas cambiar)";
+    contenedorVistaPrevia.style.display = "flex"; // CAMMBIAR
+  } else if (contenedorVistaPrevia) {
+    contenedorVistaPrevia.style.display = "none";
+  }
 
   tituloFormulario.textContent = "Editar Producto";
   btnGuardar.textContent = "Actualizar Producto";
@@ -103,8 +147,12 @@ function cargarEnFormulario(id, nombre, precio, stock) {
 
 // Cancelar edición y restaurar formulario
 function cancelarEdicion() {
+  if (!formulario) return;
   formulario.reset();
   productoId.value = "";
+
+  if (imagenUrlActualInput) imagenUrlActualInput.value = "";
+  if (contenedorVistaPrevia) contenedorVistaPrevia.style.display = "none";
   tituloFormulario.textContent = "Registrar Producto";
   btnGuardar.textContent = "Guardar Producto";
   btnCancelar.style.display = "none";
@@ -114,37 +162,56 @@ if (btnCancelar) {
   btnCancelar.addEventListener("click", cancelarEdicion);
 }
 
-// 3. Guardar o Actualizar según si hay un ID seleccionado (CREATE o UPDATE)
+// 3. Guardar o Actualizar producto (subiendo la imagen a Cloudinary si se seleccionó una)
 if (formulario) {
   formulario.addEventListener("submit", async (event) => {
-    event.preventDefault(); // Evitar que la página se recargue
+    event.preventDefault();
 
     const id = productoId.value;
-    const nombre = nombreInput.value;
+    const nombre = nombreInput.value.trim();
     const precio = precioInput.value;
     const stock = stockInput.value;
+    const imagen_url = imagenUrlActualInput ? imagenUrlActualInput.value : null;
+    const archivoSeleccionado = imagenArchivoInput?.files[0];
+
+    const textoOriginalBoton = btnGuardar.textContent;
 
     try {
-      if (id) {
-        // MODO ACTUALIZAR (PUT)
-        await fetch(`${API_URL}/productos/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre, precio, stock }),
-        });
-      } else {
-        // MODO CREAR (POST)
-        await fetch(`${API_URL}/productos`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre, precio, stock }),
-        });
+      btnGuardar.disabled = true;
+      btnGuardar.textContent = archivoSeleccionado ? "Subiendo imagen a Cloudinary..." : "Guardando...";
+
+      let imagenBase64 = null;
+      if (archivoSeleccionado) {
+        imagenBase64 = await convertirArchivoABase64(archivoSeleccionado);
       }
 
-      cancelarEdicion(); // Limpiar formulario y restaurar botones
-      cargarProductos(); // Refrescar la lista en pantalla
+      const respuesta = await fetch(id ? `${API_URL}/productos/${id}` : `${API_URL}/productos`, {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre,
+          precio,
+          stock,
+          imagen_url,
+          imagenBase64,
+        }),
+      });
+
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        alert("Aviso: " + (datos.mensaje || "No se pudo guardar el producto."));
+        return;
+      }
+
+      cancelarEdicion();
+      cargarProductos();
     } catch (error) {
       console.error("Error al guardar el producto:", error);
+      alert("Error de conexión con el servidor.");
+    } finally {
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = textoOriginalBoton;
     }
   });
 }
@@ -159,154 +226,137 @@ async function eliminarProducto(id) {
       method: "DELETE",
     });
 
-    // Si estábamos editando ese mismo producto, cancelamos la edición
-    if (productoId.value == id) {
+    if (productoId && productoId.value == id) {
       cancelarEdicion();
     }
 
-    cargarProductos(); // Refrescar la lista en pantalla
+    cargarProductos();
   } catch (error) {
     console.error("Error al eliminar producto:", error);
   }
 }
 
-// 5. Enviar un mensaje de contacto
+const listaMensajes = document.getElementById("listaMensajes");
+const btnRecargarMensajes = document.getElementById("btnRecargarMensajes");
+
+// 5. Formulario de contacto (envío a la base de datos vía API - POST /contacto)
 if (formContacto) {
-  const estadoContacto = document.getElementById("estadoContacto");
-  const btnEnviarContacto = document.getElementById("btnEnviarContacto");
+  formContacto.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  formContacto.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const datos = Object.fromEntries(new FormData(formContacto).entries());
-    const mostrarEstado = (mensaje, tipo) => {
-      if (!estadoContacto) return;
-      estadoContacto.textContent = mensaje;
-      estadoContacto.className = `estado-contacto ${tipo}`;
-    };
-
-    btnEnviarContacto.disabled = true;
-    mostrarEstado("Enviando tu mensaje...", "cargando");
+    const nombre = document.getElementById("contactoNombre").value.trim();
+    const email = document.getElementById("contactoEmail").value.trim();
+    const asunto = document.getElementById("contactoAsunto").value.trim();
+    const mensaje = document.getElementById("contactoMensaje").value.trim();
+    const botonSubmit = formContacto.querySelector("button[type='submit']");
 
     try {
-      const respuesta = await fetch(`${API_URL}/contactanos`, {
+      if (botonSubmit) {
+        botonSubmit.disabled = true;
+        botonSubmit.textContent = "Enviando...";
+      }
+
+      const respuesta = await fetch(`${API_URL}/contacto`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datos),
+        body: JSON.stringify({ nombre, email, asunto, mensaje }),
       });
-      const resultado = await respuesta.json();
 
-      if (!respuesta.ok) {
-        throw new Error(resultado.mensaje || "No se pudo enviar el mensaje");
-      }
+      const datos = await respuesta.json();
 
-      mostrarEstado(resultado.mensaje, "exito");
-      formContacto.reset();
-      if (document.getElementById("listaMensajesContacto")) {
-        await cargarMensajesContacto();
+      if (respuesta.ok) {
+        alert(datos.mensaje || "¡Mensaje de contacto enviado con éxito!");
+        formContacto.reset();
+        cargarMensajes(); // Actualiza la lista en tiempo real sin recargar página
+      } else {
+        alert("Error al enviar mensaje: " + (datos.mensaje || "Ocurrió un problema"));
       }
     } catch (error) {
-      console.error("Error al enviar el mensaje de contacto:", error);
-      mostrarEstado(
-        error instanceof Error && !(error instanceof TypeError)
-          ? error.message
-          : "No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.",
-        "error"
-      );
+      console.error("Error al enviar mensaje de contacto:", error);
+      alert("No se pudo conectar con el servidor. Verifica que el backend esté encendido.");
     } finally {
-      btnEnviarContacto.disabled = false;
+      if (botonSubmit) {
+        botonSubmit.disabled = false;
+        botonSubmit.textContent = "Enviar Mensaje";
+      }
     }
   });
 }
 
-async function cargarMensajesContacto() {
-  const estado = document.getElementById("estadoHistorialContacto");
-  const lista = document.getElementById("listaMensajesContacto");
-  if (!estado || !lista) return;
-
-  estado.textContent = "Cargando mensajes...";
-  estado.className = "estado-contacto cargando";
+// 6. Consultar y mostrar los mensajes de contacto en pantalla (READ - GET /contacto)
+async function cargarMensajes() {
+  if (!listaMensajes) return;
 
   try {
-    const respuesta = await fetch(`${API_URL}/contactanos`, { cache: "no-store" });
-    const resultado = await respuesta.json();
+    const respuesta = await fetch(`${API_URL}/contacto`);
+    const mensajes = await respuesta.json();
 
-    if (!respuesta.ok) {
-      throw new Error(resultado.mensaje || "No se pudieron cargar los mensajes");
-    }
-    if (!Array.isArray(resultado)) {
-      throw new Error("La respuesta del servidor no contiene una lista de mensajes");
-    }
+    listaMensajes.innerHTML = "";
 
-    lista.replaceChildren();
-    if (resultado.length === 0) {
-      estado.textContent = "Todavía no hay mensajes recibidos.";
-      estado.className = "estado-contacto";
+    if (!Array.isArray(mensajes) || mensajes.length === 0) {
+      listaMensajes.innerHTML =
+        "<p style='color: #64748b; font-style: italic;'>No hay mensajes registrados aún en la base de datos.</p>";
       return;
     }
 
-    resultado.forEach((mensaje) => {
-      const tarjeta = document.createElement("article");
-      tarjeta.className = "mensaje-contacto";
+    mensajes.forEach((msg) => {
+      const fecha = msg.fecha_registro
+        ? new Date(msg.fecha_registro).toLocaleString("es-ES", {
+            dateStyle: "short",
+            timeStyle: "short",
+          })
+        : "Reciente";
 
-      const titulo = document.createElement("h3");
-      titulo.textContent = mensaje.asunto;
+      const tarjeta = document.createElement("div");
+      tarjeta.classList.add("tarjeta-mensaje");
 
-      const meta = document.createElement("p");
-      meta.className = "mensaje-meta";
-      meta.textContent = mensaje.nombre;
+      tarjeta.innerHTML = `
+        <div class="mensaje-top">
+          <div class="mensaje-autor">
+            <strong>${msg.nombre}</strong>
+            <span class="mensaje-email">&lt;${msg.email}&gt;</span>
+          </div>
+          <span class="mensaje-fecha"> ${fecha}</span>
+        </div>
+        <div class="mensaje-asunto"> Asunto: ${msg.asunto}</div>
+        <div class="mensaje-cuerpo">${msg.mensaje}</div>
+        <button class="btn-eliminar-mensaje" onclick="eliminarMensaje(${msg.id})"> Eliminar</button>
+      `;
 
-      const cuerpo = document.createElement("p");
-      cuerpo.className = "mensaje-contenido";
-      cuerpo.textContent = mensaje.mensaje;
-
-      const botonEliminar = document.createElement("button");
-      botonEliminar.type = "button";
-      botonEliminar.className = "btn-eliminar-mensaje";
-      botonEliminar.textContent = "Eliminar mensaje";
-      botonEliminar.addEventListener("click", () => eliminarMensajeContacto(mensaje.id));
-
-      tarjeta.append(titulo, meta, cuerpo, botonEliminar);
-      lista.appendChild(tarjeta);
+      listaMensajes.appendChild(tarjeta);
     });
-
-    estado.textContent = `${resultado.length} mensaje${resultado.length === 1 ? "" : "s"}.`;
-    estado.className = "estado-contacto exito";
   } catch (error) {
-    console.error("Error al cargar los mensajes de contacto:", error);
-    estado.textContent =
-      error instanceof Error && !(error instanceof TypeError)
-        ? error.message
-        : "No se pudo conectar con el servidor. Inténtalo de nuevo.";
-    estado.className = "estado-contacto error";
+    console.error("Error al cargar los mensajes:", error);
+    listaMensajes.innerHTML =
+      "<p style='color: #dc2626;'>Error al conectar con el servidor para obtener los mensajes.</p>";
   }
 }
 
-async function eliminarMensajeContacto(id) {
-  if (!confirm("¿Deseas eliminar este mensaje de forma permanente?")) return;
+// 7. Eliminar un mensaje de contacto (DELETE /contacto/:id)
+async function eliminarMensaje(id) {
+  const confirmar = confirm("¿Deseas eliminar este mensaje de contacto?");
+  if (!confirmar) return;
 
   try {
-    const respuesta = await fetch(`${API_URL}/contactanos/${encodeURIComponent(id)}`, {
+    const respuesta = await fetch(`${API_URL}/contacto/${id}`, {
       method: "DELETE",
     });
-    const resultado = await respuesta.json();
 
-    if (!respuesta.ok) {
-      throw new Error(resultado.mensaje || "No se pudo eliminar el mensaje");
+    if (respuesta.ok) {
+      cargarMensajes();
+    } else {
+      alert("No se pudo eliminar el mensaje.");
     }
-
-    await cargarMensajesContacto();
   } catch (error) {
-    console.error("Error al eliminar el mensaje de contacto:", error);
-    const estado = document.getElementById("estadoHistorialContacto");
-    estado.textContent =
-      error instanceof Error && !(error instanceof TypeError)
-        ? error.message
-        : "No se pudo conectar con el servidor. Inténtalo de nuevo.";
-    estado.className = "estado-contacto error";
+    console.error("Error al eliminar mensaje:", error);
   }
 }
 
-// Llamado inicial al cargar la página
+// Botón para refrescar la lista de mensajes manualmente
+if (btnRecargarMensajes) {
+  btnRecargarMensajes.addEventListener("click", cargarMensajes);
+}
+
+// Llamados iniciales al cargar la página
 cargarProductos();
-cargarMensajesContacto();
+cargarMensajes();

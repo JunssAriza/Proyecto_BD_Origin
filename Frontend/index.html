@@ -21,59 +21,54 @@
     <div class="contenedor nav-contenido">
       <a href="index.html" class="logo"> Mi<strong>Tienda</strong></a>
       <nav class="nav-links">
-        <a href="index.html">Inicio</a>
+        <a href="index.html" class="activo" >Inicio</a>
         <a href="Productos.html">Productos</a>
         <a href="Contacto.html">Contacto</a>
+        <a href="Resenas.html">Reseñas</a>
       </nav>
     </div>
   </header>
 
   <!-- ===== CONTENIDO PRINCIPAL ===== -->
   <main class="contenedor" id="inicio">
-    <div class="encabezado-principal">
-      <h1>Sistema de Gestión de Productos</h1>
-      <p>Panel de control conectado a MySQL y Express</p>
-    </div>
+    <section class="hero-tareas" aria-labelledby="tituloTareas">
+      <div class="hero-tareas-contenido">
+        <h1 id="tituloTareas">Organiza tus tareas <span>Sin complicaciones</span></h1>
+      </div>
+      <div class="hero-tareas-imagen">
+        <img src="organiza-tareas.svg" alt="Panel profesional de gestión e inventario" />
+      </div>
+    </section>
 
-    <div class="panel-tienda">
-      <!-- SECCIÓN 1: Formulario de Registro -->
-      <section class="tarjeta" id="registro">
-        <h2 id="tituloFormulario">Registrar Producto</h2>
+    <section class="informacion-inicio" aria-labelledby="tituloInformacion">
+      <div class="introduccion-inicio">
+        <p class="etiqueta">Tu tienda, bajo control</p>
+        <h2 id="tituloInformacion">Gestiona cada producto desde un solo lugar</h2>
+        <p>
+          Mantén tu inventario actualizado y consulta la información de tus productos
+          de forma rápida, sencilla y organizada.
+        </p>
+      </div>
 
-        <form id="formularioProducto">
-          <!-- Campo oculto para almacenar el ID en caso de edición -->
-          <input type="hidden" id="productoId" value="" />
+      <div class="beneficios-inicio">
+        <article class="beneficio">
+          <span class="beneficio-numero">01</span>
+          <h3>Control del inventario</h3>
+          <p>Consulta precios y cantidades disponibles en cualquier momento.</p>
+        </article>
+        <article class="beneficio">
+          <span class="beneficio-numero">02</span>
+          <h3>Actualización sencilla</h3>
+          <p>Agrega, modifica o elimina productos sin procesos complicados.</p>
+        </article>
+        <article class="beneficio">
+          <span class="beneficio-numero">03</span>
+          <h3>Información conectada</h3>
+          <p>Los datos se mantienen sincronizados gracias a MySQL y Express.</p>
+        </article>
+      </div>
+    </section>
 
-          <div class="campo">
-            <label for="nombre">Nombre del producto:</label>
-            <input type="text" id="nombre" placeholder="Ej: Camiseta básica" required />
-          </div>
-
-          <div class="campo">
-            <label for="precio">Precio ($):</label>
-            <input type="number" id="precio" step="0.01" placeholder="Ej: 25000" required />
-          </div>
-
-          <div class="campo">
-            <label for="stock">Stock (cantidad):</label>
-            <input type="number" id="stock" placeholder="Ej: 10" required />
-          </div>
-
-          <div class="acciones-form">
-            <button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar Producto</button>
-            <button type="button" id="btnCancelar" class="btn btn-cancelar" style="display: none;">Cancelar</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- SECCIÓN 2: Lista de Productos -->
-      <section class="tarjeta" id="productos">
-        <h2>Lista de Productos</h2>
-        <div id="listaProductos" class="lista-productos">
-          <!-- Los productos se cargan desde app.js -->
-        </div>
-      </section>
-    </div>
   </main>
 
   <!-- ===== PIE DE PÁGINA (FOOTER) ===== -->

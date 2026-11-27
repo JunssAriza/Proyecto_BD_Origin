@@ -22,24 +22,68 @@
       <a href="index.html" class="logo"> Mi<strong>Tienda</strong></a>
       <nav class="nav-links">
         <a href="index.html">Inicio</a>
-        <a href="Productos.html">Productos</a>
+        <a href="Productos.html" class="activo" >Productos</a>
         <a href="Contacto.html">Contacto</a>
+        <a href="Resenas.html">Reseñas</a>
       </nav>
     </div>
   </header>
 
   <main class="contenedor" id="inicio">
     <div class="encabezado-principal">
-      <h1>Inventario de Productos</h1>
-      <p>Productos disponibles en la tienda</p>
+      <h1>Sistema de Gestión de Productos</h1>
+      <p>Panel de control conectado a MySQL y Express</p>
     </div>
 
-    <section class="tarjeta" id="productos" aria-labelledby="tituloProductos">
-      <h2 id="tituloProductos">Lista de Productos</h2>
-      <div id="listaProductos" class="lista-productos" aria-live="polite">
-        <p>Cargando productos...</p>
-      </div>
-    </section>
+    <div class="panel-tienda">
+      <section class="tarjeta" id="registro">
+        <h2 id="tituloFormulario">Registrar Producto</h2>
+
+        <form id="formularioProducto">
+          <input type="hidden" id="productoId" value="" />
+          <input type="hidden" id="imagenUrlActual" value="" />
+
+          <div class="campo">
+            <label for="nombre">Nombre del producto:</label>
+            <input type="text" id="nombre" placeholder="Ej: Camiseta básica" required />
+          </div>
+
+          <div class="campo">
+            <label for="precio">Precio ($):</label>
+            <input type="number" id="precio" step="0.01" placeholder="Ej: 25000" required />
+          </div>
+
+          <div class="campo">
+            <label for="stock">Stock (cantidad):</label>
+            <input type="number" id="stock" placeholder="Ej: 10" required />
+          </div>
+
+          <div class="campo">
+            <label for="imagenArchivo">Imagen del Producto</label>
+            <input type="file" name="imagenArchivo" id="imagenArchivo" accept="image/*" class="input-archivo" />
+            <small class="ayuda-campo">Puedes elegir una imagen de tu galería</small>
+
+            <!-- Contenedor de vista previa de la imagen seleccionada o actual -->
+            <div id="contenedorVistaPrevia" class="vista-previa-contenedor" style="display: none;">
+              <img src="" alt="Vista previa del producto" id="vistaPreviaImagen">
+              <span id="TextoVistaPrevia">Imagen Seleccionada</span>
+            </div>
+          </div>
+
+          <div class="acciones-form">
+            <button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar Producto</button>
+            <button type="button" id="btnCancelar" class="btn btn-cancelar" style="display: none;">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="tarjeta" id="productos">
+        <h2>Lista de Productos</h2>
+        <div id="listaProductos" class="lista-productos" aria-live="polite">
+          <p>Cargando productos...</p>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="script.js"></script>
