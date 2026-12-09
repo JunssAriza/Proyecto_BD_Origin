@@ -41,15 +41,15 @@
       <div class="panel-tienda">
         <!--Seccion 1: Formulario Crud de Reseñas -->
         <section class="tarjeta" id="registroResena">
-          <h2 id="tituloFomularioResena">Registrar Reseña</h2>
-          <form id="formulario Resena">
+          <h2 id="tituloFormularioResena">Registrar Reseña</h2>
+          <form id="formularioResena">
             <!--Campo aculto para almacenar el identificador en caso de edicion-->
             <input type="hidden" id="resenaId" value="" />
             <div class="campo">
-              <label for="" resenaProducto> Nombre del Producto: </label>
+              <label for="resenaProductoId"> Nombre del Producto: </label>
               <input
                 type="text"
-                id="resenaProducto"
+                id="resenaProductoId"
                 placeholder="Ej: Teclado USB Ergonomico"
                 required
               />
@@ -110,6 +110,7 @@
                 id="resenaComentario"
                 placeholder="Ej: Muy satisfecho con la compra, lo recomiendo"
                 rows="4"
+                required
               ></textarea>
             </div>
 
@@ -137,7 +138,7 @@
         <section class="tarjeta" id="seccionListaReseñas">
           <h2>Opiniones Publicadas</h2>
           <div id="listaResenas" class="lista-resenas">
-            <!-- Las reseñas se cargan dinamicamente desde app.js-->
+            <!-- Las reseñas se cargan dinámicamente desde script.js -->
           </div>
         </section>
       </div>
@@ -149,6 +150,6 @@
         <p>&copy; 2026 Mi Tienda — Proyecto Formativo con Node.js, Express y MySQL.</p>
       </div>
     </footer>
-    <script src="app.js"></script>
+    <script src="script.js"></script>
   </body>
 </html>

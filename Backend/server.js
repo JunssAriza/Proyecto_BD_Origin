@@ -256,7 +256,8 @@ app.post("/resenas", async (req, res) => {
       cliente,
       calificacion: Number(calificacion),
       comentario,
-      etiquetas: {
+      etiquetas: Array.isArray(etiquetas) ? etiquetas : [],
+      detalles: {
         pros: detalles?.pros || "",
         contras: detalles?.contras || "",
       },
