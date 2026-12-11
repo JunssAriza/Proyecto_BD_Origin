@@ -120,7 +120,7 @@ app.post("/contacto", (req, res) => {
   }
 
   const sql =
-    "INSERT INTO contactos (nombre, correo, asunto, mensaje) VALUES (?, ?, ?, ?)";
+    "INSERT INTO contactos (nombre, email, asunto, mensaje) VALUES (?, ?, ?, ?)";
 
   conexion.query(sql, valores, (error, resultado) => {
     if (error) {
@@ -138,7 +138,7 @@ app.post("/contacto", (req, res) => {
 // Consultar mensajes públicos sin exponer el correo electrónico
 app.get("/contacto/mensajes", (req, res) => {
   const sql =
-    "SELECT id, nombre, asunto, mensaje, fecha_creacion FROM contactos ORDER BY fecha_creacion DESC";
+    "SELECT id, nombre, asunto, mensaje FROM contactos ORDER BY id DESC";
 
   conexion.query(sql, (error, resultados) => {
     if (error) {

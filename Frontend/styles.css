@@ -476,6 +476,111 @@ textarea:focus {
     background-color: #fca5a5;
 }
 
+/* --- Tarjetas de opiniones publicadas --- */
+.lista-resenas {
+    display: grid;
+    gap: 12px;
+}
+
+.targeta-resena {
+    padding: 16px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #3b82f6;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.targeta-resena:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(15, 23, 42, 0.1);
+}
+
+.resena-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.resena-producto {
+    color: #0f172a;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.resena-cliente {
+    margin-top: 3px;
+}
+
+.resena-cliente,
+.resena-meta {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.resena-estrellas {
+    padding: 4px 8px;
+    color: #b45309;
+    background-color: #fef3c7;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.resena-comentario {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background-color: #ffffff;
+    border-left: 3px solid #cbd5e1;
+    border-radius: 6px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.resena-detalles {
+    display: grid;
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.resena-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.resena-etiquetas .etiqueta {
+    padding: 4px 8px;
+    color: #475569;
+    background-color: #e2e8f0;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    letter-spacing: normal;
+}
+
+.resena-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.resena-footer .acciones {
+    flex: 1;
+    max-width: 420px;
+}
+
+.resena-meta {
+    padding: 5px 9px;
+    background-color: #f1f5f9;
+    border-radius: 6px;
+}
+
 /* --- Sección Contacto --- */
 .seccion-contacto {
     margin-top: 10px;
@@ -584,6 +689,15 @@ textarea:focus {
 
     .fila-contacto {
         grid-template-columns: 1fr;
+    }
+
+    .resena-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .resena-footer .acciones {
+        max-width: none;
     }
 
     .nav-links {

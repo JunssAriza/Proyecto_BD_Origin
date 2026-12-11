@@ -247,7 +247,10 @@ async function eliminarProducto(id) {
   }
 }
 
-const listaMensajes = document.getElementById("listaMensajes");
+const listaMensajes = document.getElementById("listaMensajesContacto");
+const estadoHistorialContacto = document.getElementById(
+  "estadoHistorialContacto",
+);
 const btnRecargarMensajes = document.getElementById("btnRecargarMensajes");
 
 // 5. Formulario de contacto (envío a la base de datos vía API - POST /contacto)
@@ -256,7 +259,7 @@ if (formContacto) {
     e.preventDefault();
 
     const nombre = document.getElementById("contactoNombre").value.trim();
-    const email = document.getElementById("contactoEmail").value.trim();
+    const correo = document.getElementById("contactoCorreo").value.trim();
     const asunto = document.getElementById("contactoAsunto").value.trim();
     const mensaje = document.getElementById("contactoMensaje").value.trim();
     const botonSubmit = formContacto.querySelector("button[type='submit']");
@@ -270,7 +273,7 @@ if (formContacto) {
       const respuesta = await fetch(`${API_URL}/contacto`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, email, asunto, mensaje }),
+        body: JSON.stringify({ nombre, correo, asunto, mensaje }),
       });
 
       const datos = await respuesta.json();
@@ -299,52 +302,63 @@ if (formContacto) {
   });
 }
 
-// 6. Consultar y mostrar los mensajes de contacto en pantalla (READ - GET /contacto)
+// 6. Consultar y mostrar los mensajes de contacto en pantalla
 async function cargarMensajes() {
   if (!listaMensajes) return;
 
   try {
-    const respuesta = await fetch(`${API_URL}/contacto`);
+    const respuesta = await fetch(`${API_URL}/contacto/mensajes`);
     const mensajes = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(mensajes.mensaje || "Error al consultar los mensajes");
+    }
+
+    if (estadoHistorialContacto) {
+      estadoHistorialContacto.textContent = "";
+      estadoHistorialContacto.classList.remove("error");
+    }
 
     listaMensajes.innerHTML = "";
 
     if (!Array.isArray(mensajes) || mensajes.length === 0) {
-      listaMensajes.innerHTML =
-        "<p style='color: #64748b; font-style: italic;'>No hay mensajes registrados aún en la base de datos.</p>";
+      listaMensajes.textContent =
+        "No hay mensajes registrados aún en la base de datos.";
       return;
     }
 
     mensajes.forEach((msg) => {
-      const fecha = msg.fecha_registro
-        ? new Date(msg.fecha_registro).toLocaleString("es-ES", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })
-        : "Reciente";
+      const tarjeta = document.createElement("article");
+      tarjeta.classList.add("mensaje-contacto");
 
-      const tarjeta = document.createElement("div");
-      tarjeta.classList.add("tarjeta-mensaje");
+      const asunto = document.createElement("h3");
+      asunto.textContent = msg.asunto;
 
-      tarjeta.innerHTML = `
-        <div class="mensaje-top">
-          <div class="mensaje-autor">
-            <strong>${msg.nombre}</strong>
-            <span class="mensaje-email">&lt;${msg.email}&gt;</span>
-          </div>
-          <span class="mensaje-fecha"> ${fecha}</span>
-        </div>
-        <div class="mensaje-asunto"> Asunto: ${msg.asunto}</div>
-        <div class="mensaje-cuerpo">${msg.mensaje}</div>
-        <button class="btn-eliminar-mensaje" onclick="eliminarMensaje(${msg.id})"> Eliminar</button>
-      `;
+      const meta = document.createElement("p");
+      meta.classList.add("mensaje-meta");
+      meta.textContent = `Por ${msg.nombre}`;
+
+      const contenido = document.createElement("p");
+      contenido.classList.add("mensaje-contenido");
+      contenido.textContent = msg.mensaje;
+
+      const botonEliminar = document.createElement("button");
+      botonEliminar.type = "button";
+      botonEliminar.classList.add("btn-eliminar-mensaje");
+      botonEliminar.textContent = "Eliminar";
+      botonEliminar.addEventListener("click", () => eliminarMensaje(msg.id));
+
+      tarjeta.append(asunto, meta, contenido, botonEliminar);
 
       listaMensajes.appendChild(tarjeta);
     });
   } catch (error) {
     console.error("Error al cargar los mensajes:", error);
-    listaMensajes.innerHTML =
-      "<p style='color: #dc2626;'>Error al conectar con el servidor para obtener los mensajes.</p>";
+    if (estadoHistorialContacto) {
+      estadoHistorialContacto.textContent =
+        "Error al conectar con el servidor para obtener los mensajes.";
+      estadoHistorialContacto.classList.add("error");
+    }
   }
 }
 
@@ -354,7 +368,7 @@ async function eliminarMensaje(id) {
   if (!confirmar) return;
 
   try {
-    const respuesta = await fetch(`${API_URL}/contacto/${id}`, {
+    const respuesta = await fetch(`${API_URL}/contacto/mensajes/${id}`, {
       method: "DELETE",
     });
 
